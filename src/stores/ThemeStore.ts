@@ -11,7 +11,7 @@ import {
   type GlobalAdjust,
 } from "../engine/relational";
 import { furthestValid, guardFloors, guardViolations } from "../theme/guard";
-import { ThemeView } from "../theme/view";
+import { ThemeView, type ThemeInputs } from "../theme/view";
 import type {
   ColorAssignment,
   ExtensionMeta,
@@ -141,14 +141,17 @@ export class ThemeStore {
     return this.viewFor(this.palette);
   }
 
+  /**
+   * Deep plain copy of the assignments. ThemeView memoizes, so it must get
+   * values rather than live observables: reading them here makes `view`
+   * recompute on any assignment edit, not just on palette changes.
+   */
+  get assignments(): Pick<ThemeInputs, "workbench" | "syntax" | "extraTokens"> {
+    return { workbench: toJS(this.workbench), syntax: toJS(this.syntax), extraTokens: toJS(this.extraTokens) };
+  }
+
   private viewFor(palette: readonly PaletteColor[]): ThemeView {
-    return new ThemeView({
-      type: this.type,
-      palette,
-      workbench: this.workbench,
-      syntax: this.syntax,
-      extraTokens: this.extraTokens,
-    });
+    return new ThemeView({ type: this.type, palette, ...this.assignments });
   }
 
   get hexById(): Map<string, string> {
